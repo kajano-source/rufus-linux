@@ -67,7 +67,7 @@ umask 077
 ${vars}
 
 emit() {
-  printf '%s\\n' ${shellQuote(MARKER + '"')}"$1"
+  printf '%s\\n' ${shellQuote(MARKER)}"$1"
 }
 
 fail() {
@@ -150,7 +150,7 @@ run_cancellable() {
 run_with_percent() {
   local logfile="$1" base="$2" span="$3"; shift 3
   local child=0 line pct value
-  ": > "$logfile"
+  : > "$logfile"
   "$@" >"$logfile" 2>&1 &
   child=$!
   while kill -0 "$child" 2>/dev/null; do
@@ -161,7 +161,9 @@ run_with_percent() {
       exit 130
     fi
     line="$(tr '\\r' '\\n' < "$logfile" 2>/dev/null | tail -n 1)"
-    pct="$(printf '%s' "$line" | sed -n 's/.*[^0-9]\\([0-9]\\{1,3\\}\\)%.*/\\1/p')"
+    # Handles both whole percentages (wimlib: "... (42%) done") and decimal
+    # ones (badblocks: "12.34% done").
+    pct="$(printf '%s' "$line" | grep -oE '[0-9]{1,3}(\\.[0-9]+)?%' | tail -n 1 | cut -d. -f1 | tr -dc '0-9')"
     if [ -n "$pct" ]; then
       value=$(( base + pct * span / 100 ))
       [ "$value" -gt 99 ] && value=99
@@ -183,23 +185,26 @@ part_dev() {
 }
 
 # Unmount the device itself and every partition it exposes.
+# Each mountpoint is handled on its own line so paths with spaces survive.
 unmount_device() {
-  local dev="$1" node mountpoint
+  local dev="$1" node mp
   for node in "$dev" "$dev"?*; do
-    [ -e "$node" ] || continue
-    mountpoint="$(lsblk -n -o MOUNTPOINT "$node" 2>/dev/null | sed 's/[[:space:]]//g' | grep -v '^$' | head -n 1)"
-    if [ -n "$mountpoint" ]; then
-      umount "$mountpoint" 2>/dev/null || umount -l "$mountpoint" 2>/dev/null || true
-    fi
+    [ -b "$node" ] || continue
+    while IFS= read -r mp; do
+      [ -n "$mp" ] || continue
+      umount "$mp" 2>/dev/null || umount -l "$mp" 2>/dev/null || true
+    done < <(lsblk -n -o MOUNTPOINT "$node" 2>/dev/null)
   done
 }
 
-# The kernel needs a moment to publish freshly created partitions.
+# The kernel needs a moment to publish freshly created partitions. Asking
+# partprobe about a single partition node does nothing useful, so re-read the
+# whole disk instead.
 wait_for_partition() {
-  local node="$1" tries=40
+  local node="$1" disk="\${2:-\${DEVICE:-}}" tries=40
   while [ "$tries" -gt 0 ]; do
     [ -b "$node" ] && return 0
-    partprobe "$node" >/dev/null 2>&1 || true
+    [ -n "$disk" ] && { partprobe "$disk" >/dev/null 2>&1 || true; }
     udevadm settle >/dev/null 2>&1 || true
     sleep 0.25
     tries=$(( tries - 1 ))
@@ -236,12 +241,20 @@ mount_point() {
  * @param {boolean}  options.helpers  include the progress/cancel helper functions
  * @returns {Promise<{code:number, stdout:string}>}
  */
+/**
+ * Build the complete root script: preamble + optional helper functions + body.
+ * Exported so tests can syntax-check exactly what pkexec will execute.
+ */
+function buildFullScript({ body = '', vars = {}, helpers = true } = {}) {
+  return buildPreamble(vars) + (helpers ? RUN_WITH_PROGRESS : '\n') + body;
+}
+
 function runPrivileged({ body, vars = {}, onProgress = () => {}, helpers = true }) {
   ensureStateDir();
   clearCancel();
   fs.writeFileSync(OUTPUT_PATH, '');
 
-  const script = buildPreamble(vars) + (helpers ? RUN_WITH_PROGRESS : '\n') + body;
+  const script = buildFullScript({ body, vars, helpers });
   fs.writeFileSync(SCRIPT_PATH, script, { mode: 0o700 });
 
   return new Promise((resolve, reject) => {
@@ -317,7 +330,7 @@ function runPrivileged({ body, vars = {}, onProgress = () => {}, helpers = true 
       const tail = readLogTail();
       const result = { code: code === null ? -1 : code, stdout, stderr };
 
-      if (cancelledByUser) {
+      if (cancelledByUser || code === 130) {
         reject(new Error('Operation cancelled'));
         return;
       }
@@ -394,6 +407,7 @@ module.exports = {
   STATE_DIR,
   marker,
   buildPreamble,
+  buildFullScript,
   runPrivileged,
   cancelPrivileged,
   clearCancel,

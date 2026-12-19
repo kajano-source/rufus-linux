@@ -1,3 +1,5 @@
+'use strict';
+
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('rufus', {
@@ -5,6 +7,7 @@ contextBridge.exposeInMainWorld('rufus', {
   minimize: () => ipcRenderer.send('window-minimize'),
   maximize: () => ipcRenderer.send('window-maximize'),
   close: () => ipcRenderer.send('window-close'),
+  getVersion: () => ipcRenderer.invoke('get-app-version'),
 
   // USB devices
   listDevices: () => ipcRenderer.invoke('list-devices'),
@@ -31,5 +34,10 @@ contextBridge.exposeInMainWorld('rufus', {
   calculateHashes: (filePath) => ipcRenderer.invoke('calculate-hashes', filePath),
   onHashProgress: (callback) => {
     ipcRenderer.on('hash-progress', (event, progress) => callback(progress));
-  }
+  },
+
+  // Extras
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
+  checkUpdates: () => ipcRenderer.invoke('check-updates'),
+  saveLog: (content) => ipcRenderer.invoke('save-log', content)
 });

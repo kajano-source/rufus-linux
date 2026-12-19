@@ -1,13 +1,13 @@
 {
   "name": "rufus-linux",
-  "version": "3.21.0",
+  "version": "3.22.0",
   "description": "Rufus USB Flasher - Linux Replica",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
     "dist": "electron-builder --linux AppImage",
-    "test": "node --test test/",
+    "test": "node test/wiring.check.js && node --test test/*.test.js",
     "postinstall": "electron-builder install-app-deps"
   },
   "author": "Rufus Linux",

@@ -20,6 +20,20 @@ if (missing.length) {
 }
 console.log('all referenced ids exist in index.html');
 
+// Every id in the HTML must be unique (a duplicate id silently breaks wiring).
+const htmlIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+const seen = new Set();
+const duplicates = [...new Set(htmlIds.filter((id) => {
+  if (seen.has(id)) return true;
+  seen.add(id);
+  return false;
+}))];
+if (duplicates.length) {
+  console.error('DUPLICATE ids in index.html:', duplicates.join(', '));
+  process.exit(1);
+}
+console.log(`all ${htmlIds.length} HTML ids are unique`);
+
 // Window.rufus API surface must match the preload bridge.
 const preload = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
 const exposed = new Set([...preload.matchAll(/^\s{2}(\w+):/gm)].map((m) => m[1]));

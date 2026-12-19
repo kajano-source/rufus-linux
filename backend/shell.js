@@ -14,15 +14,20 @@ const OS_TOOLS = [
   'pkexec',
   'lsblk',
   'parted',
+  'partprobe',
   'mkfs.vfat',
   'mkfs.ntfs',
+  'mkfs.exfat',
+  'mkfs.ext4',
+  'mkfs.ext2',
   'mount',
   'umount',
   'wipefs',
   'sync',
-  'sfdisk',
   'blockdev',
-  'dd'
+  'dd',
+  'cmp',
+  'badblocks'
 ];
 
 /**
@@ -90,6 +95,8 @@ function checkTools(required = OS_TOOLS) {
 /**
  * Only whole-disk removable device nodes may be written to. Partition device
  * nodes are rejected so a stray UI value can never turn into "format a disk".
+ * main.js additionally checks that the node is one of the drives lsblk
+ * reported as removable/USB before it starts a privileged operation.
  */
 function isWritableDevice(devicePath) {
   return typeof devicePath === 'string' &&

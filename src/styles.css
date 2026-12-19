@@ -852,3 +852,138 @@ input.hash-value {
 [title] {
   position: relative;
 }
+
+/* ============================================
+   3.22.0 UI additions
+   ============================================ */
+
+.field-hint {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #666;
+  line-height: 1.35;
+}
+
+.progress-detail {
+  margin-top: 4px;
+  min-height: 15px;
+  font-size: 11px;
+  color: #555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.action-btn:disabled,
+.icon-btn:disabled,
+.dropdown-arrow-btn:disabled {
+  color: #aaa;
+  background: #f0f0f0;
+  border-color: #c8c8c8;
+  cursor: default;
+}
+
+.field-select:disabled,
+.field-text:disabled,
+.persistent-value:disabled {
+  background: #f4f4f4;
+  color: #888;
+  border-color: #cdcdcd;
+  cursor: default;
+}
+
+.field-text::placeholder {
+  color: #aaa;
+}
+
+.dialog-btn:disabled {
+  color: #999;
+  background: #e9e9e9;
+  border-color: #c8c8c8;
+  cursor: default;
+}
+
+.dialog-note {
+  font-size: 11px;
+  color: #555;
+  line-height: 1.45;
+  margin: 6px 0;
+}
+
+.wtg-select {
+  width: 100%;
+  flex: 1;
+}
+
+.wtg-row .dialog-select {
+  height: 24px;
+}
+
+.wtg-requirements code {
+  font-family: 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+  font-size: 10px;
+  background: #ececec;
+  padding: 1px 3px;
+  border-radius: 2px;
+}
+
+.hash-sha512 {
+  height: 58px;
+}
+
+.hash-status {
+  font-size: 11px;
+  color: #555;
+  margin-top: 4px;
+  min-height: 14px;
+}
+
+.dialog-log-window {
+  width: 450px;
+}
+
+.dialog-settings-window {
+  width: 420px;
+}
+
+.settings-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 10px 0 4px 0;
+}
+
+.settings-section-title:first-child {
+  margin-top: 0;
+}
+
+.settings-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 12px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid #d1d1d1;
+  background: #fafafa;
+  font-size: 11px;
+  font-family: 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+}
+
+.tool-row.ok {
+  color: #1a6b1a;
+}
+
+.tool-row.missing {
+  color: #aa1111;
+}
+
+/* Slightly clearer focus ring on keyboard navigation */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 1px solid #0078d4;
+  outline-offset: 1px;
+}

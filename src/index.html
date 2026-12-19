@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rufus 3.21.0</title>
+  <title>Rufus 3.22.0</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
         <rect x="4" y="11" width="5" height="2" rx="0.5" fill="#fff"/>
       </svg>
     </div>
-    <span id="titlebar-text">Rufus 3.21.0</span>
+    <span id="titlebar-text">Rufus 3.22.0</span>
     <div id="titlebar-controls">
       <button class="titlebar-btn" id="btn-minimize" title="Minimize">&#x2014;</button>
       <button class="titlebar-btn" id="btn-maximize" title="Maximize">&#x25A1;</button>
@@ -38,12 +38,10 @@
           <select id="device-select" class="field-select device-select">
             <option value="">No USB drive detected</option>
           </select>
-          <button id="btn-save-device" class="icon-btn" title="Save to VHD">
+          <button id="btn-refresh-devices" class="icon-btn" title="Rescan USB drives">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="1" y="1" width="14" height="14" rx="1" fill="#6b9cd1" stroke="#4a7ab5" stroke-width="0.5"/>
-              <rect x="4" y="1" width="8" height="5" fill="#fff" stroke="#4a7ab5" stroke-width="0.3"/>
-              <rect x="3" y="9" width="10" height="5" rx="0.5" fill="#ddeeff"/>
-              <rect x="9" y="2" width="2" height="3" fill="#6b9cd1"/>
+              <path d="M13 8a5 5 0 1 1-1.5-3.6" stroke="#4a7ab5" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M13 2.5v3h-3" stroke="#4a7ab5" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </div>
@@ -55,9 +53,8 @@
           <select id="boot-select" class="field-select boot-select">
             <option value="disk-iso">Disk or ISO image (Please select)</option>
             <option value="non-bootable">Non bootable</option>
-            <option value="freedos">FreeDOS</option>
           </select>
-          <span id="iso-check" class="iso-check-icon" style="display:none;" title="ISO loaded">
+          <span id="iso-check" class="iso-check-icon" style="display:none;" title="Image loaded — click for checksums (Alt+H)">
             <svg width="20" height="20" viewBox="0 0 20 20">
               <circle cx="10" cy="10" r="9" fill="none" stroke="#0078d4" stroke-width="1.5"/>
               <path d="M6 10l3 3 5-6" stroke="#0078d4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -74,7 +71,7 @@
         <div class="dropdown-item" data-action="download">Download...</div>
       </div>
 
-      <div id="image-option-row" class="field-row">
+      <div id="image-option-row" class="field-row" style="display:none;">
         <label class="field-label">Image option</label>
         <div class="field-input-row">
           <select id="image-option-select" class="field-select">
@@ -82,22 +79,11 @@
             <option value="windows-to-go">Windows To Go</option>
           </select>
         </div>
+        <div id="image-option-hint" class="field-hint"></div>
         <div id="wtg-status" class="wtg-status" style="display:none;"></div>
       </div>
 
-      <div id="persistent-partition-row" class="field-row" style="display:none;">
-        <label class="field-label">Persistent partition size</label>
-        <div class="field-input-row persistent-row">
-          <input type="range" id="persistent-slider" class="persistent-slider" min="0" max="100" value="0">
-          <input type="number" id="persistent-value" class="persistent-value" value="0" min="0">
-          <select id="persistent-unit" class="persistent-unit">
-            <option value="MB">MB</option>
-            <option value="GB" selected>GB</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="partition-target-row" class="field-row two-col">
+      <div id="partition-target-row" class="field-row two-col" style="display:none;">
         <div class="field-col">
           <label class="field-label">Partition scheme</label>
           <select id="partition-scheme" class="field-select">
@@ -126,19 +112,6 @@
         <div class="checkbox-row">
           <label><input type="checkbox" id="chk-list-usb-hdd" checked> List USB Hard Drives</label>
         </div>
-        <div class="checkbox-row">
-          <label><input type="checkbox" id="chk-old-bios"> Add fixes for old BIOSes (extra partition, align, etc.)</label>
-        </div>
-        <div class="checkbox-row">
-          <label class="inline-row">
-            <input type="checkbox" id="chk-rufus-mbr"> Use Rufus MBR with BIOS ID
-            <select id="bios-id-select" class="small-select" disabled>
-              <option>0x80 (Default)</option>
-              <option>0x81</option>
-              <option>0x82</option>
-            </select>
-          </label>
-        </div>
       </div>
     </div>
 
@@ -149,7 +122,7 @@
       <div class="field-row">
         <label class="field-label"><strong>Volume label</strong></label>
         <div class="field-input-row">
-          <input type="text" id="volume-label" class="field-text" value="" placeholder="NEW_VOLUME">
+          <input type="text" id="volume-label" class="field-text" value="" placeholder="NEW_VOLUME" maxlength="32">
         </div>
       </div>
 
@@ -176,6 +149,7 @@
           </select>
         </div>
       </div>
+      <div id="format-hint" class="field-hint"></div>
 
       <!-- Advanced Format Options -->
       <div class="collapsible" id="adv-format-toggle">
@@ -186,16 +160,16 @@
           <label><input type="checkbox" id="chk-quick-format" checked> Quick format</label>
         </div>
         <div class="checkbox-row">
-          <label><input type="checkbox" id="chk-ext-label" checked> Create extended label and icon files</label>
+          <label><input type="checkbox" id="chk-verify" checked> Verify written data (read back and compare with the image)</label>
         </div>
         <div class="checkbox-row">
           <label class="inline-row">
             <input type="checkbox" id="chk-badblocks"> Check device for bad blocks
             <select id="badblock-passes" class="small-select" disabled>
-              <option>1 pass</option>
-              <option>2 passes</option>
-              <option>3 passes</option>
-              <option>4 passes</option>
+              <option value="1" selected>1 pass</option>
+              <option value="2">2 passes</option>
+              <option value="3">3 passes</option>
+              <option value="4">4 passes</option>
             </select>
           </label>
         </div>
@@ -209,12 +183,13 @@
         <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
         <span id="progress-text" class="progress-text">READY</span>
       </div>
+      <div id="progress-detail" class="progress-detail"></div>
     </div>
 
     <!-- Bottom Bar -->
     <div id="bottom-bar">
       <div id="bottom-icons">
-        <button class="bottom-icon-btn" id="btn-update" title="Check for updates">
+        <button class="bottom-icon-btn" id="btn-update" title="Check GitHub for updates">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <circle cx="9" cy="9" r="7" stroke="#666" stroke-width="1.2" fill="none"/>
             <path d="M5 9 C5 6, 9 4, 13 6" stroke="#666" stroke-width="1.2" fill="none"/>
@@ -227,7 +202,7 @@
             <text x="9" y="13" text-anchor="middle" font-size="11" font-family="serif" font-style="italic" fill="#666">i</text>
           </svg>
         </button>
-        <button class="bottom-icon-btn" id="btn-settings" title="Application settings">
+        <button class="bottom-icon-btn" id="btn-settings" title="Settings and installed tools">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <line x1="3" y1="5" x2="15" y2="5" stroke="#666" stroke-width="1.2"/>
             <line x1="3" y1="9" x2="15" y2="9" stroke="#666" stroke-width="1.2"/>
@@ -249,22 +224,22 @@
       </div>
       <div id="bottom-buttons">
         <button id="btn-start" class="bottom-btn">START</button>
-        <button id="btn-close" class="bottom-btn">CLOSE</button>
+        <button id="btn-close-main" class="bottom-btn">CLOSE</button>
       </div>
     </div>
   </div>
 
   <!-- Status Bar -->
   <div id="status-bar">
-    <span id="status-left">0 device found</span>
+    <span id="status-left">0 devices found</span>
     <span id="status-right">00:00:00</span>
   </div>
 
   <!-- ========== DIALOGS ========== -->
 
-  <!-- Download ISO Dialog -->
   <div id="dialog-overlay" class="dialog-overlay" style="display:none;">
-    <!-- Download ISO -->
+
+    <!-- Download ISO Dialog -->
     <div id="dialog-download" class="dialog-window" style="display:none;">
       <div class="dialog-titlebar">
         <div class="dialog-titlebar-icon">
@@ -278,67 +253,30 @@
       </div>
       <div class="dialog-content">
         <div class="dialog-field">
-          <label class="dialog-label"><strong>Version</strong></label>
-          <select id="dl-version" class="dialog-select">
-            <option>Windows 11</option>
-            <option>Windows 10</option>
-            <option>Ubuntu</option>
-            <option>Debian</option>
-            <option>Fedora</option>
+          <label class="dialog-label" for="dl-distro"><strong>Distribution</strong></label>
+          <select id="dl-distro" class="dialog-select">
+            <option value="windows11">Windows 11</option>
+            <option value="windows10">Windows 10</option>
+            <option value="ubuntu">Ubuntu</option>
+            <option value="debian">Debian</option>
+            <option value="fedora">Fedora</option>
+            <option value="mint">Linux Mint</option>
           </select>
         </div>
-        <div class="dialog-field">
-          <label class="dialog-label"><strong>Release</strong></label>
-          <select id="dl-release" class="dialog-select">
-            <option>22H2 v1 (Build 22621.525 - 2022.10)</option>
-            <option>22H2 v2 (Build 22621.1702 - 2023.05)</option>
-            <option>23H2 v1 (Build 22631.2428 - 2023.10)</option>
-          </select>
-        </div>
-        <div class="dialog-field">
-          <label class="dialog-label"><strong>Edition</strong></label>
-          <select id="dl-edition" class="dialog-select">
-            <option>Windows 11 Home/Pro/Edu</option>
-            <option>Windows 11 Home</option>
-            <option>Windows 11 Pro</option>
-          </select>
-        </div>
-        <div class="dialog-field">
-          <label class="dialog-label"><strong>Language</strong></label>
-          <select id="dl-language" class="dialog-select">
-            <option>English International</option>
-            <option>English</option>
-            <option>French</option>
-            <option>German</option>
-            <option>Spanish</option>
-            <option>Portuguese</option>
-            <option>Chinese (Simplified)</option>
-            <option>Japanese</option>
-            <option>Korean</option>
-          </select>
-        </div>
-        <div class="dialog-field">
-          <label class="dialog-label"><strong>Architecture</strong></label>
-          <select id="dl-arch" class="dialog-select">
-            <option>x64</option>
-            <option>x86</option>
-            <option>ARM64</option>
-          </select>
-        </div>
-        <div class="dialog-checkbox">
-          <label><input type="checkbox" id="dl-use-browser"> Download using a browser</label>
-        </div>
+        <p id="dl-note" class="dialog-note"></p>
+        <p class="dialog-note">Rufus opens the official download page in your browser. Once the image is downloaded, use SELECT to pick it.</p>
         <div class="dialog-buttons">
-          <button id="btn-dl-download" class="dialog-btn">Download</button>
+          <button id="btn-dl-download" class="dialog-btn dialog-btn-default">Open page</button>
           <button id="btn-dl-back" class="dialog-btn">Back</button>
         </div>
       </div>
     </div>
 
-    <!-- Windows User Experience Dialog -->
+    <!-- Windows User Experience Dialog (Windows To Go) -->
     <div id="dialog-winux" class="dialog-window" style="display:none;">
       <div class="dialog-titlebar winux-titlebar">
         <span>Windows User Experience</span>
+        <button class="dialog-close-btn" data-close="winux">&#x2715;</button>
       </div>
       <div class="dialog-content winux-content">
         <div class="winux-header">
@@ -348,7 +286,7 @@
               <text x="20" y="28" text-anchor="middle" font-size="26" font-weight="bold" fill="#fff">?</text>
             </svg>
           </div>
-          <div class="winux-title">Customize Windows installation?</div>
+          <div class="winux-title">Customize the Windows To Go installation?</div>
         </div>
         <div class="winux-options">
           <div class="checkbox-row">
@@ -360,13 +298,8 @@
           <div class="checkbox-row">
             <label><input type="checkbox" id="chk-disable-data" checked class="blue-checkbox"> Disable data collection (Skip privacy questions)</label>
           </div>
-          <div class="checkbox-row">
-            <label><input type="checkbox" id="chk-local-account"> Set a local account using the same name as this user's</label>
-          </div>
-          <div class="checkbox-row">
-            <label><input type="checkbox" id="chk-regional"> Set regional options using the same values as this user's</label>
-          </div>
         </div>
+        <p class="dialog-note">These options are written into the Windows To Go answer file. They do not change a plain ISO write.</p>
         <div class="dialog-buttons winux-buttons">
           <button id="btn-winux-ok" class="dialog-btn dialog-btn-default">OK</button>
           <button id="btn-winux-cancel" class="dialog-btn">Cancel</button>
@@ -383,9 +316,9 @@
       <div class="dialog-content">
         <p class="wtg-intro">
           Windows To Go installs a full copy of Windows onto the USB drive so it
-          runs from that drive on any compatible computer. This is not a copy of
-          the ISO: the USB drive is partitioned, the Windows image is applied and
-          a boot configuration is created.
+          runs from that drive on compatible computers. The drive is partitioned
+          as GPT, the Windows image is applied to an NTFS partition and a UEFI
+          boot configuration is created.
         </p>
         <div class="wtg-row">
           <span class="wtg-label">Source</span>
@@ -396,14 +329,18 @@
           <span id="wtg-target" class="wtg-value">-</span>
         </div>
         <div class="wtg-row">
-          <span class="wtg-label">Image</span>
-          <span id="wtg-plan" class="wtg-value">-</span>
+          <span class="wtg-label">Edition</span>
+          <select id="wtg-image-select" class="dialog-select wtg-select"></select>
+        </div>
+        <div class="wtg-row">
+          <span class="wtg-label">Plan</span>
+          <span id="wtg-plan" class="wtg-value wtg-plan">-</span>
         </div>
         <ul class="wtg-requirements">
           <li>Only Windows <strong>Enterprise</strong> and <strong>Education</strong> images can run from removable media.</li>
-          <li>The drive will be repartitioned as GPT: a 260 MB EFI partition plus one NTFS partition.</li>
-          <li>The first boot skips the online account screen.</li>
-          <li>Booting it requires a 64-bit UEFI computer; Secure Boot is supported.</li>
+          <li>The drive is repartitioned as GPT: a 260 MiB EFI partition plus one NTFS partition labelled WINDOWS TO GO.</li>
+          <li>Booting requires a 64-bit UEFI computer. The Microsoft-signed boot manager keeps Secure Boot working.</li>
+          <li>Windows To Go requires <code>wimlib</code> and <code>hivex</code> on this computer.</li>
         </ul>
         <p class="wtg-warning"><strong>All data on the target drive will be destroyed.</strong></p>
         <div class="dialog-buttons">
@@ -422,21 +359,22 @@
       </div>
       <div class="dialog-content hash-content">
         <div class="hash-row">
-          <label class="hash-label"><strong>MD5:</strong></label>
+          <label class="hash-label" for="hash-md5"><strong>MD5:</strong></label>
           <input type="text" id="hash-md5" class="hash-value" readonly value="Computing...">
         </div>
         <div class="hash-row">
-          <label class="hash-label"><strong>SHA1:</strong></label>
+          <label class="hash-label" for="hash-sha1"><strong>SHA1:</strong></label>
           <input type="text" id="hash-sha1" class="hash-value" readonly value="Computing...">
         </div>
         <div class="hash-row">
-          <label class="hash-label"><strong>SHA256:</strong></label>
+          <label class="hash-label" for="hash-sha256"><strong>SHA256:</strong></label>
           <textarea id="hash-sha256" class="hash-value hash-multiline" readonly>Computing...</textarea>
         </div>
         <div class="hash-row">
-          <label class="hash-label"><strong>SHA512:</strong></label>
-          <textarea id="hash-sha512" class="hash-value hash-multiline" readonly>Use &lt;Alt&gt;-&lt;H&gt; (in the main application window) to enable.</textarea>
+          <label class="hash-label" for="hash-sha512"><strong>SHA512:</strong></label>
+          <textarea id="hash-sha512" class="hash-value hash-multiline hash-sha512" readonly>Computing...</textarea>
         </div>
+        <div id="hash-status" class="hash-status"></div>
         <div class="dialog-buttons">
           <button id="btn-hash-ok" class="dialog-btn">OK</button>
         </div>
@@ -475,12 +413,13 @@
         <button class="dialog-close-btn" data-close="about">&#x2715;</button>
       </div>
       <div class="dialog-content about-content">
-        <h3>Rufus Linux Replica v3.21.0</h3>
+        <h3>Rufus Linux Replica v<span id="about-version">3.22.0</span></h3>
         <p>A Linux-native replica of the Rufus USB formatting utility.</p>
         <p>Original Rufus by Pete Batard / Akeo Consulting</p>
         <hr>
-        <p style="font-size:11px; color:#888;">This is an open-source replica for Linux systems.<br>
-        Uses: dd, parted, mkfs, lsblk<br>
+        <p style="font-size:11px; color:#888;">
+        This is an open-source replica for Linux systems.<br>
+        Uses: dd, parted, mkfs, lsblk, wimlib and hivex for Windows To Go.<br>
         Runtime: Electron</p>
         <div class="dialog-buttons">
           <button class="dialog-btn" data-close="about">OK</button>
@@ -498,8 +437,45 @@
         <textarea id="log-textarea" class="log-textarea" readonly></textarea>
         <div class="dialog-buttons">
           <button id="btn-log-clear" class="dialog-btn">Clear</button>
-          <button id="btn-log-save" class="dialog-btn">Save</button>
+          <button id="btn-log-save" class="dialog-btn">Save...</button>
           <button class="dialog-btn" data-close="log">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Dialog -->
+    <div id="dialog-settings" class="dialog-window dialog-settings-window" style="display:none;">
+      <div class="dialog-titlebar">
+        <span>Settings</span>
+        <button class="dialog-close-btn" data-close="settings">&#x2715;</button>
+      </div>
+      <div class="dialog-content">
+        <div class="settings-section-title">Defaults</div>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="set-verify" checked> Verify written data after ISO writes</label>
+        </div>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="set-quick" checked> Quick format by default</label>
+        </div>
+        <div class="settings-section-title">Installed tools</div>
+        <div id="settings-tools" class="settings-tools"></div>
+        <div class="dialog-buttons">
+          <button id="btn-settings-ok" class="dialog-btn dialog-btn-default">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update Dialog -->
+    <div id="dialog-update" class="dialog-window" style="display:none;">
+      <div class="dialog-titlebar">
+        <span id="update-title">Check for updates</span>
+        <button class="dialog-close-btn" data-close="update">&#x2715;</button>
+      </div>
+      <div class="dialog-content">
+        <p id="update-text" class="dialog-note"></p>
+        <div class="dialog-buttons">
+          <button id="btn-update-open" class="dialog-btn dialog-btn-default" style="display:none;">Open release page</button>
+          <button id="btn-update-close" class="dialog-btn">Close</button>
         </div>
       </div>
     </div>

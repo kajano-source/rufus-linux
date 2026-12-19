@@ -1,7 +1,7 @@
 # Maintainer: Your Name <your@email.com>
 
 pkgname=rufus-linux
-pkgver=3.21.0
+pkgver=3.22.0
 pkgrel=1
 pkgdesc="A Linux-native replica of the Rufus USB flashing utility"
 arch=('x86_64')
@@ -18,6 +18,7 @@ depends=(
     'polkit'         # pkexec
     'wimlib'         # wimlib-imagex: Windows To Go image extraction/apply
     'hivex'          # hivexsh: boot configuration (BCD) generation
+    'diffutils'      # cmp: read-back verification
 )
 makedepends=(
     'npm'

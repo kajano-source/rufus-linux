@@ -1,7 +1,7 @@
 # Maintainer: Your Name <your@email.com>
 
 pkgname=rufus-linux-bin
-pkgver=3.21.0
+pkgver=3.22.0
 pkgrel=1
 pkgdesc="A Linux-native replica of the Rufus USB flashing utility (prebuilt AppImage)"
 arch=('x86_64')
@@ -17,13 +17,14 @@ depends=(
     'polkit'
     'wimlib'         # wimlib-imagex: Windows To Go image extraction/apply
     'hivex'          # hivexsh: boot configuration (BCD) generation
+    'diffutils'      # cmp: read-back verification
     'fuse2'          # required for AppImage runtime
 )
 provides=('rufus-linux')
 conflicts=('rufus-linux')
 source=("Rufus-$pkgver.AppImage::https://github.com/kajano-source/rufus-linux/releases/download/v$pkgver/Rufus-$pkgver.AppImage"
         "rufus.png::https://github.com/kajano-source/rufus-linux/raw/main/src/icons/rufus.png")
-sha256sums=('19850886f248bee5c2a520b3c42fc6db45a813d9363a24cb46dac7c13aba21bb'
+sha256sums=('7cd982b76a1660571199e38a32fc95b66dcdbab28e46848765927dd6908a0086'
             'SKIP')
 
 package() {
